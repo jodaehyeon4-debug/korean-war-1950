@@ -2,7 +2,7 @@
 import {UN,BD,UPG,PW,FPW,TPS} from './data.js';
 import {S,def,has,canPlace,pwCheck,teamOf,inSanct,opOf} from './sim.js';
 import {CITY,BASE,CL,ZN,cell,pass,nearPass,W,H} from './map.js';
-export const LV=[{n:'쉬움',dt:32,hc:.7,b:.75},{n:'보통',dt:16,hc:1,b:1},{n:'어려움',dt:10,hc:1.2,b:1.1},{n:'최강',dt:8,hc:1.5,b:1.2}];
+export const LV=[{n:'쉬움',w:90,dt:32,hc:.7,b:.75},{n:'보통',w:35,dt:16,hc:1,b:1},{n:'어려움',w:0,dt:10,hc:1.2,b:1.1},{n:'최강',w:0,dt:8,hc:1.5,b:1.2}];
 const D=(a,b)=>Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2),pw=u=>{const d=def(u);return (d.m+d.f*.6)/70*(.3+.7*u.hp/d.hp)};
 const WT=[{rifle:4,at:2,flame:1,mortar:1.6,td:2.4,arty:1.7,aa:.4,flak:.25,car:.8,prop:1.6,obs:.25},{rifle:3,at:1.4,mortar:1,tank:3,heavy:2.4,arty:1.1,spg:1.2,car:0,apc:.4,aa:.4,flak:.25,jet:1.5,bomber:1,cas:1.2,dd:.5},{rifle:4.2,at:1.3,mortar:1.4,tank:3.2,su:1.4,arty:1.4,car:.8,aa:.5,flak:.3,prop:1.2,cas:1.1},{rifle:6,at:2,mortar:2,tank:1.4,rocket:1.4,spg:1.2,aa:.6,flak:.3,jet:1.8,prop:.5,bomber:.6}];
 export class AI{
@@ -27,7 +27,8 @@ export class AI{
   if(this.ask&&G.tick>this.ask.t)this.ask=null;const ask=this.ask?this.ask.i:-1;
   if(ask>=0&&own(ask)){const q=CITY[ask],l=[...free].sort((a,b)=>D(a,q)-D(b,q)),s=[];let g=0;for(const o of l){if(g>tot*.55)break;g+=o.w;s.push(o);free.delete(o)}send(s,q.x,q.y,'d'+ask)}
   // 공격
-  const fr=[...free];if(fr.length){let cx=0,cy=0,w=0;for(const o of fr){cx+=o.x*o.w;cy+=o.y*o.w;w+=o.w}cx/=w;cy/=w;
+  // 사람과 맞설 때는 쉬움과 보통에서 첫 공격을 늦춰 준비할 틈을 준다
+  const rest_=!op&&G.tick<this.lv.w*TPS&&G.P.some((q,i)=>!q.ai&&teamOf[i]!=T);const fr=[...free];if(fr.length&&!rest_){let cx=0,cy=0,w=0;for(const o of fr){cx+=o.x*o.w;cy+=o.y*o.w;w+=o.w}cx/=w;cy/=w;
    const ok=this.tgt>=0&&!own(this.tgt);if(ask>=0&&!own(ask)){if(this.tgt!=ask){this.tgt=ask;this.ph='g';this.pt=G.tick}}else if(!ok||(G.tick-this.pt>900&&this.ph=='g')){let b=-1,bs=-1;CITY.forEach((q,i)=>{if(own(i)||q.n=='제주')return;const d=D(q,{x:cx,y:cy});const nb=Math.min(...CITY.map((r,j)=>own(j)?D(q,r):99));let s=(1+q.s*.7)/(1+d/22)/(1+nb/16)/(1+Math.max(0,E[i]-w*.5)*.12);for(const m of mates)if(m!=this&&m.T==T&&m.tgt==i)s*=1.6;const ap=pow(al,q.x,q.y,16)-pow(gr,q.x,q.y,16);s*=1+Math.min(1,ap*.05);if(s>bs){bs=s;b=i}});if(b!=this.tgt)this.ph='g';this.tgt=b;this.pt=G.tick}
    if(this.tgt>=0){const q=CITY[this.tgt],R=this.nearOwn(G,q,this.tgt,E),r=R>=0?CITY[R]:{x:cx,y:cy};this.R=R;
     const loc=pow(fr,q.x,q.y,13),loA=pow(al,q.x,q.y,13),at=pow(fr,r.x,r.y,9),e=E[this.tgt];

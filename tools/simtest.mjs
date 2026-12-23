@@ -1,0 +1,9 @@
+import {TN,newGame,step,S,flags,hash,snap,load} from '../src/sim.js';import {AI} from '../src/ai.js';
+const N=+process.argv[2]||2,min=+process.argv[3]||40,v=process.argv[4]=='v';
+if(process.env.TN)Object.assign(TN,JSON.parse(process.env.TN));TN.kk={};const tr={};const R=[0,0,0];for(let s=0;s<N;s++){let r_=(s*77+5+(+process.argv[4]||0))|0;Math.random=()=>{let t=r_=(r_+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};newGame({seed:s*77+5+(+process.argv[4]||0),min,players:[0,1,2,3].map(()=>({name:'',ai:1}))});const ais=[0,1,2,3].map(p=>new AI(p,1));const t0=Date.now();let mx=0,line='';
+ while(!S.G.over){const o=[];for(const a of ais)a.think(S.G,o,ais);const a=performance.now();step(o);mx=Math.max(mx,performance.now()-a);for(const e of S.fx)if(e.e=='train')tr[e.p+e.k]=(tr[e.p+e.k]||0)+1;for(const e of S.fx)if(e.e=='news'&&(v||!/점령/.test(e.m)))(v?console.log('  ',(S.G.tick/600).toFixed(1),e.m):/상륙작전|참전/.test(e.m)&&(line+=` [${e.m.slice(0,4)}]`));S.clearFx();
+  if(S.G.tick%1800==0){const f=flags();line+=` ${S.G.tick/600}분 ${f[0]}:${f[1]}`+(v?` 유닛 ${[0,1,2,3].map(p=>S.G.u.filter(u=>u.p==p).length+'/'+S.G.P[p].sup+'/'+S.G.P[p].cap+' $'+(S.G.P[p].m|0)).join(' | ')}\n`:'')}}
+ const w=S.G.over.w;R[w<0?2:w]++;console.log(s,line,S.G.over.w,S.G.over.why,(S.G.tick/600).toFixed(1)+'분','ms',Date.now()-t0,'최대틱',mx.toFixed(0),'k/l',S.G.P.map(p=>p.k+'/'+p.l).join(' '))}
+console.log('자유',R[0],'공산',R[1],'무',R[2]);
+
+for(let p=0;p<4;p++)console.log(p,Object.entries(TN.kk).filter(e=>e[0][0]==p).sort((a,b)=>b[1]-a[1]).map(e=>e[0].slice(1)+' '+(e[1]/N|0)+'k/'+((tr[e[0]]||0)/N|0)).join(', '));

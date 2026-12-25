@@ -7,7 +7,9 @@ const [DX,DY]=NB,TEAMOF=[0,0,1,1];
 export const teamOf=TEAMOF;
 const sq=Math.sqrt,isInf=d=>d.ar=='inf';
 export const def=u=>UN[u.p][u.k],bdef=b=>BD[b.k];
-export const TN={lsI:.8,lsD:.45,dmg:.55,sp:.78,cap:.5};
+export const TN={lsI:.8,lsD:.45,dmg:.55,sp:.78,cap:.5,b20:.012,b40:-.034,b60:-.034,h0:-.056,h1:.016,h20:-.057,h21:-.005};
+// 진영 균형: 전쟁 길이마다 자유 진영 수입을 이만큼 더하고 공산 진영은 그만큼 뺀다. 역사 작전은 빼고, tools/bal.mjs로 잰다
+const bal=()=>G.op?0:(G.L<18000?TN.b20:G.L<30000?TN.b40:TN.b60)+(G.hb?TN[(G.L<18000?'h2':'h')+(G.hb-1)]:0);
 // 중공군 참전 규모. 20분 판은 자유 진영이 가장 강할 때 정전이 되므로 더 일찍, 더 크게 들어온다
 // [참전 조건 도시 수, 증원 기간(틱), 한 번에 오는 분대, 추가 자금, 리지웨이 물자 배율]
 const CNW=()=>G.L<18000?[4,1600,3,200,.4]:[5,1000,2,0,1];
@@ -20,8 +22,10 @@ const ev=(o)=>{if(fx.length<4000)fx.push(o)};
 const co_=n=>Math.max(1,Math.round(n/3));
 export const news=(m,x,y,c=0)=>ev({e:'news',m,x,y,c});
 
+// 한쪽에만 사람이 있고 상대 컴퓨터가 보통이면, 첫 공격을 늦춰 준 만큼을 수입으로 되돌린다. 1 자유 쪽만 사람, 2 공산 쪽만 사람
+const hb_=P=>{const h=[0,1].map(t=>P.some((p,i)=>TEAMOF[i]==t&&!p.ai));if(h[0]==h[1])return 0;const t=h[0]?0:1;return P.every((p,i)=>TEAMOF[i]==t||(p.hc||1)==1)?t+1:0};
 export function newGame(o){ // o:{seed,min,players:[{name,ai,hc}]}
-  G={tick:0,rng:o.seed|0,L:o.min*60*TPS,id:1,u:[],b:[],sh:[],sc:[],over:null,fl:{land:0,cn:0,unB:0,cnB:0,truce:0,wave:0},op:0,
+  G={tick:0,rng:o.seed|0,L:o.min*60*TPS,id:1,u:[],b:[],sh:[],sc:[],over:null,hb:hb_(o.players),fl:{land:0,cn:0,unB:0,cnB:0,truce:0,wave:0},op:0,
    c:CITY.map(c=>({o:c.o,cap:100})),
    P:o.players.map((p,i)=>({name:p.name,ai:p.ai,hc:p.hc||1,m:[450,350,450,300][i],f:[150,120,200,80][i],sup:0,cap:0,up:{atk:0,arm:0,eco:0,mob:0},cd:{},bug:0,k:0,l:0,dmg:0,out:0}))};
   vis=[new Uint8Array(N),new Uint8Array(N)];fx=[];
@@ -89,7 +93,7 @@ function sup(){for(const P of G.P)P.sup=0;for(const u of G.u){G.P[u.p].sup+=UN[u
   for(const b of G.b)if(b.q.length&&b.q[0].u)G.P[b.p].sup+=UN[b.p][b.q[0].u].sup;for(let p=0;p<4;p++)G.P[p].cap=supCap(p)}
 // 배수진: 깃발이 9개보다 적으면 0~1로 커진다
 export const last=T=>{let n=0;for(const c of G.c)if(c.o==T)n++;return n>=10?0:Math.min(1,(10-n)/6)};
-export function income(p){if(G.P[p].off)return[0,0];let m=7.5,f=2.2;const T=TEAMOF[p];for(const b of G.b)if(b.p==p&&b.k=='hq'&&!b.bp){m+=2.6;f+=.8}CITY.forEach((c,i)=>{if(G.c[i].o==T){m+=.2*(1+c.s);f+=.03+.05*c.s}});const e=(1+.1*G.P[p].up.eco)*G.P[p].hc*(1+TN.lsI*last(T));return[m*e,f*e]}
+export function income(p){if(G.P[p].off)return[0,0];let m=7.5,f=2.2;const T=TEAMOF[p];for(const b of G.b)if(b.p==p&&b.k=='hq'&&!b.bp){m+=2.6;f+=.8}CITY.forEach((c,i)=>{if(G.c[i].o==T){m+=.2*(1+c.s);f+=.03+.05*c.s}});const e=(1+.1*G.P[p].up.eco)*G.P[p].hc*(1+TN.lsI*last(T))*(1+(T?-1:1)*bal());return[m*e,f*e]}
 
 // ---------- 명령 ----------
 const off=[[0,0]];for(let r=1;r<14;r++)for(let i=0;i<r*6;i++){const s=(i/r)|0,t=i%r,hx=[[1,0],[.5,.866],[-.5,.866],[-1,0],[-.5,-.866],[.5,-.866]],a=hx[s%6],b=hx[(s+1)%6];off.push([(a[0]*(r-t)+b[0]*t),(a[1]*(r-t)+b[1]*t)])}

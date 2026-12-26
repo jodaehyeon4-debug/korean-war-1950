@@ -1,11 +1,11 @@
 // 세력·유닛·건물·업그레이드·전술 자료. 수치를 바꾸면 밸런스가 바뀐다.
 export const TPS=10; // 초당 계산 횟수
 export const FAC=[
- {k:'sk',n:'국군',full:'대한민국 국군',team:0,c:0x2f7bff,css:'#5b9bff',desc:'값싼 보병과 튼튼한 방어 시설. 초반을 버티고 반격을 준비한다.'},
- {k:'un',n:'유엔군',full:'유엔군',team:0,c:0x35c9d6,css:'#4fdbe6',desc:'일본의 후방 기지, 해군, 제트기, B-29. 비싸고 강하다.'},
- {k:'nk',n:'인민군',full:'조선인민군',team:1,c:0xe23b2e,css:'#ff6a5c',desc:'T-34 전차 부대로 시작한다. 초반 돌파력이 가장 세다.'},
- {k:'cn',n:'중공군',full:'중국인민지원군',team:1,c:0xf0a020,css:'#ffbd4a',desc:'만주의 후방 기지, 산을 빠르게 넘는 대규모 보병, 미그-15.'}];
-export const TEAM=[{n:'자유 진영',css:'#5b9bff',c:0x2f7bff},{n:'공산 진영',css:'#ff6a5c',c:0xe23b2e}];
+ {k:'sk',n:'국군',full:'대한민국 국군',team:0,c:0x2f7bff,css:'#6d9fd2',desc:'값싼 보병과 튼튼한 방어 시설. 초반을 버티고 반격을 준비한다.'},
+ {k:'un',n:'유엔군',full:'유엔군',team:0,c:0x35c9d6,css:'#7fc3c0',desc:'일본의 후방 기지, 해군, 제트기, B-29. 비싸고 강하다.'},
+ {k:'nk',n:'인민군',full:'조선인민군',team:1,c:0xe23b2e,css:'#d9674c',desc:'T-34 전차 부대로 시작한다. 초반 돌파력이 가장 세다.'},
+ {k:'cn',n:'중공군',full:'중국인민지원군',team:1,c:0xf0a020,css:'#dba94d',desc:'만주의 후방 기지, 산을 빠르게 넘는 대규모 보병, 미그-15.'}];
+export const TEAM=[{n:'자유 진영',css:'#6d9fd2',c:0x2f7bff},{n:'공산 진영',css:'#d9674c',c:0xe23b2e}];
 // 공격 종류 × 장갑
 export const MUL={sm:{inf:1,light:.55,heavy:.12,air:.5,ship:.12,bldg:.3},at:{inf:.45,light:1.1,heavy:1.15,air:.5,ship:.9,bldg:.7},
  he:{inf:1.75,light:.8,heavy:.5,air:0,ship:.65,bldg:.95},aa:{inf:.4,light:.3,heavy:.08,air:1.25,ship:.1,bldg:.1},fl:{inf:1.6,light:.7,heavy:.35,air:0,ship:.2,bldg:1.5},tp:{inf:0,light:0,heavy:0,air:0,ship:1.6,bldg:.4}};
